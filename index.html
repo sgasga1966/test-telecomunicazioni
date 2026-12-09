@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Verifica di Elettrotecnica ed Elettronica</title>
+<style>
+  :root { --navy:#1e3a8a; --navy-light:#eff6ff; --slate-900:#0f172a; --slate-700:#334155; --slate-500:#64748b; --slate-300:#cbd5e1; --slate-200:#e2e8f0; --bg:#f8fafc; --white:#ffffff; --green:#15803d; --green-bg:#dcfce7; --red:#b91c1c; --red-bg:#fee2e2; --amber:#b45309; --amber-bg:#fef3c7; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif; background:var(--bg); color:var(--slate-900); line-height:1.5; padding:20px 14px 48px 14px; }
+  .hidden { display:none !important; }
+  .wrap { max-width:860px; margin:0 auto; }
+  .header { background:var(--navy); color:var(--white); border-radius:12px; padding:18px 22px; margin-bottom:18px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; }
+  .timer { background:rgba(255,255,255,0.16); padding:8px 14px; border-radius:8px; font-weight:700; font-size:1.05rem; font-variant-numeric:tabular-nums; }
+  .timer.low { background:var(--red); }
+  .card { background:var(--white); border:1px solid var(--slate-200); border-radius:12px; padding:20px; margin-bottom:16px; box-shadow:0 2px 8px rgba(15,23,42,0.05); }
+  .card h2 { margin:0 0 12px 0; font-size:1.15rem; color:var(--navy); border-bottom:1px solid var(--slate-200); padding-bottom:8px; }
+  .grid-3 { display:grid; grid-template-columns:repeat(auto-fit,minmax(190px,1fr)); gap:12px; margin-bottom:14px; }
+  .stat-card { background:var(--bg); border:1px solid var(--slate-200); border-radius:10px; padding:12px; }
+  .stat-label { font-size:0.78rem; color:var(--slate-500); font-weight:700; text-transform:uppercase; }
+  .stat-val { font-size:1.35rem; font-weight:700; color:var(--navy); margin-top:4px; }
+  .field { display:flex; flex-direction:column; gap:5px; }
+  .field label { font-size:0.86rem; font-weight:600; color:var(--slate-700); }
+  input[type="text"] { width:100%; padding:10px 12px; border:1px solid var(--slate-300); border-radius:8px; font-size:0.95rem; font-family:inherit; }
+  .btn-row { display:flex; flex-wrap:wrap; gap:10px; align-items:center; }
+  .btn { border:none; border-radius:8px; padding:10px 16px; font-size:0.93rem; font-weight:600; cursor:pointer; display:inline-flex; align-items:center; gap:8px; text-decoration:none; }
+  .btn-primary { background:var(--navy); color:var(--white); }
+  .btn-success { background:var(--green); color:var(--white); }
+  .btn-secondary { background:var(--slate-200); color:var(--slate-900); }
+  .btn-outline { background:var(--white); color:var(--navy); border:1.5px solid var(--navy); }
+  .alert-box { padding:12px 14px; border-radius:8px; font-size:0.9rem; margin-bottom:14px; border:1px solid transparent; }
+  .alert-box.err { background:var(--red-bg); color:var(--red); border-color:#fca5a5; }
+  .alert-box.warn { background:var(--amber-bg); color:var(--amber); border-color:#fcd34d; }
+  .alert-box.ok { background:var(--green-bg); color:var(--green); border-color:#86efac; }
+  .alert-box.info { background:var(--navy-light); color:var(--navy); border-color:#bfdbfe; }
+  .q-meta { display:flex; justify-content:space-between; flex-wrap:wrap; gap:8px; font-size:0.82rem; color:var(--slate-500); font-weight:600; margin-bottom:8px; }
+  .q-text { font-size:1.02rem; font-weight:600; margin:0 0 12px 0; }
+  .svg-box { background:#fff; border:1px solid var(--slate-200); border-radius:8px; padding:10px; margin:10px 0 14px 0; display:flex; justify-content:center; overflow-x:auto; }
+  .opt-list { display:flex; flex-direction:column; gap:8px; }
+  .opt-item { display:flex; align-items:center; gap:10px; padding:10px 12px; border:1px solid var(--slate-200); border-radius:8px; cursor:pointer; background:var(--bg); }
+  .opt-item input { width:17px; height:17px; accent-color:var(--navy); }
+  .modal-wrap { position:fixed; inset:0; background:rgba(15,23,42,0.58); display:flex; align-items:center; justify-content:center; padding:16px; z-index:9000; }
+  .modal-box { background:var(--white); border-radius:12px; padding:22px; max-width:440px; width:100%; box-shadow:0 16px 40px rgba(15,23,42,0.25); }
+  .res-kpi { background:var(--navy-light); border:1px solid #bfdbfe; border-radius:10px; padding:14px; text-align:center; }
+  .k-lbl { font-size:0.78rem; color:var(--slate-700); font-weight:700; text-transform:uppercase; }
+  .k-val { font-size:1.45rem; font-weight:800; color:var(--navy); margin-top:4px; }
+  .rev-ok { border-left:5px solid var(--green); }
+  .rev-err { border-left:5px solid var(--red); }
+  .badge { padding:2px 8px; border-radius:999px; font-size:0.76rem; font-weight:700; }
+  .badge.ok { background:var(--green-bg); color:var(--green); }
+  .badge.err { background:var(--red-bg); color:var(--red); }
+  .explain { margin-top:10px; padding:10px 12px; background:var(--bg); border-radius:8px; font-size:0.88rem; color:var(--slate-700); }
+  #diag { background:var(--red-bg); color:var(--red); padding:10px 16px; border-radius:8px; margin-bottom:14px; font-weight:600; }
+  @media print { body { background:#fff; padding:0; } .no-print { display:none !important; } .card { box-shadow:none; break-inside:avoid; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div id="diag" class="hidden"></div>
+  <div id="app"></div>
+</div>
+<script>
+(function(){
+  "use strict";
+  window.onerror = function(m, s, l){ var d=document.getElementById("diag"); if(d){ d.textContent="Errore: "+m+(l?" (riga "+l+")":""); d.classList.remove("hidden"); } return false; };
+  var DATA = {"config":{"titolo":"Verifica di Elettrotecnica ed Elettronica","materia":"ITIS - Elettrotecnica ed Elettronica","numDomande":8,"timerMinuti":30,"tolleranzaPct":2,"tipologie":["multipla","piu_multiple","vero_falso","completamento","esercizio"],"emailDocente":"antoninogiuseppe.siculiana@itetgaribaldi.it","modalitaInvio":"mailto"},"pool":[{"id":"dc1","tipo":"esercizio","argomento":"Legge di Ohm","parametrico":"ohm_i","svg":"ohm","svgParams":{"V":24,"R":40},"testo":"Nel circuito in figura la tensione è V = 24 V e la resistenza è R = 40 Ω. Calcola la corrente I in Ampere (A).","valoreCorretto":0.6,"unita":"A","spiegazione":"Per la Legge di Ohm: I = V / R = 24 / 40 = 0,6 A.","moduloTitolo":"Elettrotecnica DC"},{"id":"dc2","tipo":"esercizio","argomento":"Resistenze in Serie","parametrico":"serie_req","svg":"serie","svgParams":{"R1":100,"R2":220,"V":12},"testo":"Due resistori R1 = 100 Ω e R2 = 220 Ω sono collegati in serie. Calcola la resistenza equivalente Req in Ohm (Ω).","valoreCorretto":320,"unita":"Ω","spiegazione":"In serie le resistenze si sommano: Req = R1 + R2 = 320 Ω.","moduloTitolo":"Elettrotecnica DC"},{"id":"dc3","tipo":"esercizio","argomento":"Resistenze in Parallelo","parametrico":"parallelo_req","svg":"parallelo","svgParams":{"R1":60,"R2":30},"testo":"Due resistori R1 = 60 Ω e R2 = 30 Ω sono collegati in parallelo. Calcola la resistenza equivalente Req in Ohm (Ω).","valoreCorretto":20,"unita":"Ω","spiegazione":"In parallelo Req = (R1 × R2) / (R1 + R2) = 1800 / 90 = 20 Ω.","moduloTitolo":"Elettrotecnica DC"},{"id":"dc4","tipo":"multipla","argomento":"Prima Legge di Kirchhoff (KCL)","svg":"kirchhoff","testo":"Applicando la Prima Legge di Kirchhoff al Nodo A in figura (I1 = 3 A entrante, I2 = 2 A entrante), quanto vale la corrente uscente I3?","opzioni":["5 A","1 A","6 A","0 A"],"corretta":0,"spiegazione":"La somma delle correnti entranti in un nodo è uguale alla somma delle correnti uscenti: I3 = I1 + I2 = 3 + 2 = 5 A.","moduloTitolo":"Elettrotecnica DC"},{"id":"dc5","tipo":"piu_multiple","argomento":"Circuito Serie e Partitore","svg":"serie","testo":"Quali delle seguenti affermazioni sono corrette per un circuito composto da due resistori in serie?","opzioni":["La corrente che attraversa R1 e R2 è identica","La somma delle cadute di tensione su R1 e R2 è uguale alla tensione del generatore (KVL)","La tensione ai capi di R1 e R2 è sempre identica anche se R1 ≠ R2","La resistenza equivalente è minore della più piccola resistenza"],"corrette":[0,1],"spiegazione":"In un collegamento serie la corrente è unica in tutti i componenti e, per la KVL, V = V1 + V2.","moduloTitolo":"Elettrotecnica DC"},{"id":"dc6","tipo":"vero_falso","argomento":"Proprietà del Parallelo","svg":"parallelo","testo":"In un circuito con due resistori in parallelo, la resistenza equivalente è sempre minore della più piccola tra le due resistenze.","corretta":true,"spiegazione":"Vero: aggiungere un ramo in parallelo offre un percorso aggiuntivo alla corrente, riducendo sempre la resistenza equivalente sotto il valore minimo.","moduloTitolo":"Elettrotecnica DC"},{"id":"dc7","tipo":"completamento","argomento":"Potenza Elettrica","testo":"Nel Sistema Internazionale, l'unità di misura della potenza elettrica attiva (P = V × I) è il ____.","risposteAccettate":["watt","w"],"spiegazione":"La potenza elettrica attiva si misura in Watt (W), pari a 1 Volt × 1 Ampere.","moduloTitolo":"Elettrotecnica DC"},{"id":"pl1","tipo":"multipla","argomento":"Porta XOR","svg":"gate_xor","testo":"Quando l'uscita Y della porta logica XOR in figura assume il valore logico 1?","opzioni":["Solo quando gli ingressi A e B hanno valori logici diversi","Solo quando entrambi gli ingressi A e B sono a 1","Quando entrambi gli ingressi A e B sono uguali","Solo quando entrambi gli ingressi A e B sono a 0"],"corretta":0,"spiegazione":"La porta XOR (OR esclusivo) restituisce 1 se e solo se i due ingressi sono diversi tra loro (0,1 oppure 1,0).","moduloTitolo":"Porte Logiche di Base (Algebra di Boole)"},{"id":"pl2","tipo":"piu_multiple","argomento":"Porte Universali","svg":"gate_nand","testo":"Quali porte logiche sono definite \"porte universali\" perché con ciascuna di esse è possibile realizzare qualsiasi funzione booleana?","opzioni":["NAND","NOR","AND","XOR"],"corrette":[0,1],"spiegazione":"Sia la porta NAND sia la porta NOR sono funzionalmente complete (universali).","moduloTitolo":"Porte Logiche di Base (Algebra di Boole)"},{"id":"pl3","tipo":"vero_falso","argomento":"Teorema di De Morgan","svg":"gate_nor","testo":"Per il teorema di De Morgan, una porta NOR equivale a una porta AND con entrambi gli ingressi negati: NOT(A OR B) = (NOT A) AND (NOT B).","corretta":true,"spiegazione":"Vero: il primo teorema di De Morgan afferma che la negazione di una somma logica è uguale al prodotto logico delle negazioni.","moduloTitolo":"Porte Logiche di Base (Algebra di Boole)"},{"id":"pl4","tipo":"completamento","argomento":"Porta NAND","svg":"gate_nand","testo":"La porta logica la cui uscita è 0 solo quando tutti gli ingressi sono a 1 si chiama porta ____.","risposteAccettate":["nand"],"spiegazione":"La porta NAND (NOT-AND) inverte la tabella di verità della AND, dando 0 esclusivamente con ingressi tutti a 1.","moduloTitolo":"Porte Logiche di Base (Algebra di Boole)"},{"id":"pl5","tipo":"esercizio","argomento":"Calcolo Uscita Booleana","parametrico":"gate_combo_eval","svg":"gate_combo","svgParams":{"A":1,"B":0,"C":1},"testo":"Osserva la rete logica in figura (Y = (A AND B) OR C) con ingressi A = 1, B = 0, C = 1. Qual è il valore logico dell'uscita Y (0 oppure 1)?","valoreCorretto":1,"unita":"(0 o 1)","spiegazione":"1 AND 0 = 0; quindi 0 OR 1 = 1.","moduloTitolo":"Porte Logiche di Base (Algebra di Boole)"},{"id":"pl6","tipo":"multipla","argomento":"Tabella di Verità NOR","svg":"gate_nor","testo":"Qual è l'uscita Y di una porta NOR a due ingressi quando A = 0 e B = 0?","opzioni":["1","0","Indeterminata","Dipende dal clock"],"corretta":0,"spiegazione":"Con A = 0 e B = 0, la OR darebbe 0; la negazione della NOR produce quindi Y = 1.","moduloTitolo":"Porte Logiche di Base (Algebra di Boole)"}],"moduliNomi":["Elettrotecnica DC","Porte Logiche di Base (Algebra di Boole)"]};
+  var TYPE_LABELS = { multipla:"Risposta Multipla", piu_multiple:"Più Risposte", vero_falso:"Vero / Falso", completamento:"Completamento", esercizio:"Calcolo Numerico" };
+  function esc(s){ return String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;"); }
+  function shuf(a){ var b=a.slice(); for(var i=b.length-1;i>0;i--){ var j=Math.floor(Math.random()*(i+1)); var t=b[i]; b[i]=b[j]; b[j]=t; } return b; }
+  function pick(a){ return a[Math.floor(Math.random()*a.length)]; }
+  function genCode(){ var c="ABCDEFGHJKLMNPQRSTUVWXYZ23456789", p1="", p2=""; for(var i=0;i<4;i++) p1+=c.charAt(Math.floor(Math.random()*c.length)); for(var j=0;j<2;j++) p2+=c.charAt(Math.floor(Math.random()*c.length)); return "PRV-"+p1+"-"+p2; }
+  function copyTxt(t, cb){ if(navigator.clipboard && navigator.clipboard.writeText){ navigator.clipboard.writeText(t).then(function(){ cb(true); }, function(){ fbCopy(t,cb); }); } else { fbCopy(t,cb); } }
+  function fbCopy(t, cb){ try{ var ta=document.createElement("textarea"); ta.value=t; ta.style.position="fixed"; ta.style.left="-9999px"; document.body.appendChild(ta); ta.select(); var ok=document.execCommand("copy"); document.body.removeChild(ta); cb(!!ok); } catch(e){ cb(false); } }
+  function renderSvg(type, p){
+    if(type==="__custom") return cleanSvg(String((p||{}).markup||"")); if(!type) return ""; p=p||{}; var s=[];
+    if(type==="ohm"){
+      var v=(p.V!=null?p.V:"V")+" V", r=(p.R!=null?p.R:"R")+" Ω";
+      s=['<svg viewBox="0 0 340 150" width="340" height="150" xmlns="http://www.w3.org/2000/svg"><rect width="340" height="150" fill="#fff"/><line x1="60" y1="35" x2="260" y2="35" stroke="#1e293b" stroke-width="2.5"/><line x1="60" y1="115" x2="260" y2="115" stroke="#1e293b" stroke-width="2.5"/><line x1="60" y1="35" x2="60" y2="57" stroke="#1e293b" stroke-width="2.5"/><line x1="60" y1="93" x2="60" y2="115" stroke="#1e293b" stroke-width="2.5"/><circle cx="60" cy="75" r="18" fill="#eff6ff" stroke="#1e3a8a" stroke-width="2.5"/><text x="60" y="72" text-anchor="middle" font-size="12" font-weight="bold" fill="#1e3a8a">+</text><text x="60" y="88" text-anchor="middle" font-size="12" font-weight="bold" fill="#1e3a8a">-</text><text x="12" y="79" font-size="13" font-weight="bold" fill="#1e3a8a">'+esc(v)+'</text><line x1="260" y1="35" x2="260" y2="50" stroke="#1e293b" stroke-width="2.5"/><rect x="248" y="50" width="24" height="50" fill="#f8fafc" stroke="#1e293b" stroke-width="2.5"/><line x1="260" y1="100" x2="260" y2="115" stroke="#1e293b" stroke-width="2.5"/><text x="280" y="79" font-size="13" font-weight="bold">'+esc(r)+'</text><line x1="130" y1="24" x2="180" y2="24" stroke="#b91c1c" stroke-width="2"/><polygon points="180,24 172,19 172,29" fill="#b91c1c"/><text x="155" y="16" text-anchor="middle" font-size="13" font-weight="bold" fill="#b91c1c">I = ?</text></svg>'];
+    } else if(type==="serie"){
+      var r1=p.R1!=null?p.R1+" Ω":"R1", r2=p.R2!=null?p.R2+" Ω":"R2", vs=p.V!=null?p.V+" V":"V";
+      s=['<svg viewBox="0 0 380 150" width="380" height="150" xmlns="http://www.w3.org/2000/svg"><rect width="380" height="150" fill="#fff"/><line x1="60" y1="38" x2="120" y2="38" stroke="#1e293b" stroke-width="2.5"/><rect x="120" y="27" width="60" height="22" fill="#f8fafc" stroke="#1e293b" stroke-width="2.5"/><line x1="180" y1="38" x2="225" y2="38" stroke="#1e293b" stroke-width="2.5"/><rect x="225" y="27" width="60" height="22" fill="#f8fafc" stroke="#1e293b" stroke-width="2.5"/><line x1="285" y1="38" x2="335" y2="38" stroke="#1e293b" stroke-width="2.5"/><line x1="335" y1="38" x2="335" y2="118" stroke="#1e293b" stroke-width="2.5"/><line x1="60" y1="118" x2="335" y2="118" stroke="#1e293b" stroke-width="2.5"/><line x1="60" y1="38" x2="60" y2="60" stroke="#1e293b" stroke-width="2.5"/><line x1="60" y1="96" x2="60" y2="118" stroke="#1e293b" stroke-width="2.5"/><circle cx="60" cy="78" r="18" fill="#eff6ff" stroke="#1e3a8a" stroke-width="2.5"/><text x="60" y="75" text-anchor="middle" font-size="12" font-weight="bold" fill="#1e3a8a">+</text><text x="60" y="91" text-anchor="middle" font-size="12" font-weight="bold" fill="#1e3a8a">-</text><text x="10" y="82" font-size="13" font-weight="bold" fill="#1e3a8a">'+esc(vs)+'</text><text x="150" y="19" text-anchor="middle" font-size="12" font-weight="bold">R1='+esc(r1)+'</text><text x="255" y="19" text-anchor="middle" font-size="12" font-weight="bold">R2='+esc(r2)+'</text></svg>'];
+    } else if(type==="parallelo"){
+      var pr1=p.R1!=null?p.R1+" Ω":"R1", pr2=p.R2!=null?p.R2+" Ω":"R2";
+      s=['<svg viewBox="0 0 360 155" width="360" height="155" xmlns="http://www.w3.org/2000/svg"><rect width="360" height="155" fill="#fff"/><line x1="55" y1="35" x2="285" y2="35" stroke="#1e293b" stroke-width="2.5"/><line x1="55" y1="120" x2="285" y2="120" stroke="#1e293b" stroke-width="2.5"/><line x1="55" y1="35" x2="55" y2="60" stroke="#1e293b" stroke-width="2.5"/><line x1="55" y1="96" x2="55" y2="120" stroke="#1e293b" stroke-width="2.5"/><circle cx="55" cy="78" r="18" fill="#eff6ff" stroke="#1e3a8a" stroke-width="2.5"/><text x="55" y="82" text-anchor="middle" font-size="12" font-weight="bold" fill="#1e3a8a">V</text><line x1="175" y1="35" x2="175" y2="52" stroke="#1e293b" stroke-width="2.5"/><rect x="163" y="52" width="24" height="50" fill="#f8fafc" stroke="#1e293b" stroke-width="2.5"/><line x1="175" y1="102" x2="175" y2="120" stroke="#1e293b" stroke-width="2.5"/><text x="155" y="81" text-anchor="end" font-size="12" font-weight="bold">R1='+esc(pr1)+'</text><line x1="285" y1="35" x2="285" y2="52" stroke="#1e293b" stroke-width="2.5"/><rect x="273" y="52" width="24" height="50" fill="#f8fafc" stroke="#1e293b" stroke-width="2.5"/><line x1="285" y1="102" x2="285" y2="120" stroke="#1e293b" stroke-width="2.5"/><text x="303" y="81" font-size="12" font-weight="bold">R2='+esc(pr2)+'</text></svg>'];
+    } else if(type==="kirchhoff"){
+      s=['<svg viewBox="0 0 320 145" width="320" height="145" xmlns="http://www.w3.org/2000/svg"><rect width="320" height="145" fill="#fff"/><line x1="40" y1="45" x2="160" y2="75" stroke="#1e3a8a" stroke-width="2.5"/><polygon points="118,65 106,57 104,67" fill="#1e3a8a"/><text x="45" y="34" font-size="13" font-weight="bold" fill="#1e3a8a">I1 = 3 A</text><line x1="40" y1="115" x2="160" y2="75" stroke="#1e3a8a" stroke-width="2.5"/><polygon points="118,89 104,88 107,98" fill="#1e3a8a"/><text x="45" y="132" font-size="13" font-weight="bold" fill="#1e3a8a">I2 = 2 A</text><line x1="160" y1="75" x2="285" y2="75" stroke="#b91c1c" stroke-width="2.5"/><polygon points="245,75 235,69 235,81" fill="#b91c1c"/><text x="220" y="62" font-size="13" font-weight="bold" fill="#b91c1c">I3 = ?</text><circle cx="160" cy="75" r="7" fill="#0f172a"/><text x="160" y="102" text-anchor="middle" font-size="12" font-weight="bold">Nodo A</text></svg>'];
+    } else if(type==="gate_xor"){
+      s=['<svg viewBox="0 0 280 120" width="280" height="120" xmlns="http://www.w3.org/2000/svg"><rect width="280" height="120" fill="#fff"/><line x1="35" y1="40" x2="96" y2="40" stroke="#1e293b" stroke-width="2.5"/><line x1="35" y1="80" x2="96" y2="80" stroke="#1e293b" stroke-width="2.5"/><path d="M 85 25 Q 102 60 85 95" fill="none" stroke="#1e3a8a" stroke-width="2.5"/><path d="M 95 25 Q 112 60 95 95 Q 155 95 182 60 Q 155 25 95 25 Z" fill="#eff6ff" stroke="#1e3a8a" stroke-width="2.5"/><line x1="182" y1="60" x2="245" y2="60" stroke="#1e293b" stroke-width="2.5"/><text x="18" y="45" font-size="13" font-weight="bold">A</text><text x="18" y="85" font-size="13" font-weight="bold">B</text><text x="252" y="65" font-size="13" font-weight="bold" fill="#1e3a8a">Y</text><text x="135" y="65" text-anchor="middle" font-size="12" font-weight="bold" fill="#1e3a8a">XOR</text></svg>'];
+    } else if(type==="gate_nand"){
+      s=['<svg viewBox="0 0 280 120" width="280" height="120" xmlns="http://www.w3.org/2000/svg"><rect width="280" height="120" fill="#fff"/><line x1="35" y1="40" x2="95" y2="40" stroke="#1e293b" stroke-width="2.5"/><line x1="35" y1="80" x2="95" y2="80" stroke="#1e293b" stroke-width="2.5"/><path d="M 95 25 L 140 25 A 35 35 0 0 1 140 95 L 95 95 Z" fill="#eff6ff" stroke="#1e3a8a" stroke-width="2.5"/><circle cx="182" cy="60" r="6" fill="#fff" stroke="#1e3a8a" stroke-width="2.5"/><line x1="188" y1="60" x2="245" y2="60" stroke="#1e293b" stroke-width="2.5"/><text x="18" y="45" font-size="13" font-weight="bold">A</text><text x="18" y="85" font-size="13" font-weight="bold">B</text><text x="252" y="65" font-size="13" font-weight="bold" fill="#1e3a8a">Y</text><text x="132" y="64" text-anchor="middle" font-size="11" font-weight="bold" fill="#1e3a8a">NAND</text></svg>'];
+    } else if(type==="gate_nor"){
+      s=['<svg viewBox="0 0 280 120" width="280" height="120" xmlns="http://www.w3.org/2000/svg"><rect width="280" height="120" fill="#fff"/><line x1="35" y1="40" x2="100" y2="40" stroke="#1e293b" stroke-width="2.5"/><line x1="35" y1="80" x2="100" y2="80" stroke="#1e293b" stroke-width="2.5"/><path d="M 92 25 Q 110 60 92 95 Q 150 95 178 60 Q 150 25 92 25 Z" fill="#eff6ff" stroke="#1e3a8a" stroke-width="2.5"/><circle cx="185" cy="60" r="6" fill="#fff" stroke="#1e3a8a" stroke-width="2.5"/><line x1="191" y1="60" x2="245" y2="60" stroke="#1e293b" stroke-width="2.5"/><text x="18" y="45" font-size="13" font-weight="bold">A</text><text x="18" y="85" font-size="13" font-weight="bold">B</text><text x="252" y="65" font-size="13" font-weight="bold" fill="#1e3a8a">Y</text><text x="135" y="64" text-anchor="middle" font-size="11" font-weight="bold" fill="#1e3a8a">NOR</text></svg>'];
+    } else if(type==="gate_combo"){
+      var av=p.A!=null?"A="+p.A:"A", bv=p.B!=null?"B="+p.B:"B", cv=p.C!=null?"C="+p.C:"C";
+      s=['<svg viewBox="0 0 380 140" width="380" height="140" xmlns="http://www.w3.org/2000/svg"><rect width="380" height="140" fill="#fff"/><line x1="48" y1="35" x2="95" y2="35" stroke="#1e293b" stroke-width="2.2"/><line x1="48" y1="65" x2="95" y2="65" stroke="#1e293b" stroke-width="2.2"/><path d="M 95 22 L 130 22 A 28 28 0 0 1 130 78 L 95 78 Z" fill="#eff6ff" stroke="#1e3a8a" stroke-width="2.2"/><text x="122" y="54" text-anchor="middle" font-size="11" font-weight="bold" fill="#1e3a8a">AND</text><line x1="158" y1="50" x2="215" y2="50" stroke="#1e293b" stroke-width="2.2"/><line x1="215" y1="50" x2="215" y2="68" stroke="#1e293b" stroke-width="2.2"/><line x1="215" y1="68" x2="245" y2="68" stroke="#1e293b" stroke-width="2.2"/><line x1="48" y1="108" x2="245" y2="108" stroke="#1e293b" stroke-width="2.2"/><path d="M 238 55 Q 252 88 238 121 Q 288 121 312 88 Q 288 55 238 55 Z" fill="#eff6ff" stroke="#1e3a8a" stroke-width="2.2"/><text x="275" y="92" text-anchor="middle" font-size="11" font-weight="bold" fill="#1e3a8a">OR</text><line x1="312" y1="88" x2="355" y2="88" stroke="#1e293b" stroke-width="2.2"/><text x="8" y="40" font-size="12" font-weight="bold">'+esc(av)+'</text><text x="8" y="70" font-size="12" font-weight="bold">'+esc(bv)+'</text><text x="8" y="113" font-size="12" font-weight="bold">'+esc(cv)+'</text><text x="360" y="92" font-size="13" font-weight="bold" fill="#b91c1c">Y=?</text></svg>'];
+    } else if(type==="pn_junction"){
+      s=['<svg viewBox="0 0 380 135" width="380" height="135" xmlns="http://www.w3.org/2000/svg"><rect width="380" height="135" fill="#fff"/><rect x="45" y="30" width="115" height="70" fill="#fee2e2" stroke="#b91c1c" stroke-width="2"/><rect x="160" y="30" width="60" height="70" fill="#fef3c7" stroke="#b45309" stroke-width="2" stroke-dasharray="4 3"/><rect x="220" y="30" width="115" height="70" fill="#dbeafe" stroke="#1e3a8a" stroke-width="2"/><line x1="15" y1="65" x2="45" y2="65" stroke="#1e293b" stroke-width="2.5"/><line x1="335" y1="65" x2="365" y2="65" stroke="#1e293b" stroke-width="2.5"/><text x="102" y="58" text-anchor="middle" font-size="14" font-weight="bold" fill="#b91c1c">Tipo P</text><text x="102" y="78" text-anchor="middle" font-size="11" fill="#7f1d1d">(Lacune +)</text><text x="190" y="67" text-anchor="middle" font-size="10" font-weight="bold" fill="#92400e">Svuot.</text><text x="277" y="58" text-anchor="middle" font-size="14" font-weight="bold" fill="#1e3a8a">Tipo N</text><text x="277" y="78" text-anchor="middle" font-size="11" fill="#1e3a8a">(Elettroni -)</text></svg>'];
+    } else if(type==="led_circuit"){
+      var vcc=p.Vcc!=null?p.Vcc+" V":"Vcc", vf=p.Vf!=null?p.Vf+" V":"Vf", ifm=p.If_mA!=null?p.If_mA+" mA":"If";
+      s=['<svg viewBox="0 0 380 155" width="380" height="155" xmlns="http://www.w3.org/2000/svg"><rect width="380" height="155" fill="#fff"/><line x1="60" y1="35" x2="140" y2="35" stroke="#1e293b" stroke-width="2.5"/><rect x="140" y="24" width="65" height="22" fill="#f8fafc" stroke="#1e293b" stroke-width="2.5"/><text x="172" y="18" text-anchor="middle" font-size="12" font-weight="bold" fill="#b91c1c">R = ?</text><line x1="205" y1="35" x2="290" y2="35" stroke="#1e293b" stroke-width="2.5"/><line x1="290" y1="35" x2="290" y2="62" stroke="#1e293b" stroke-width="2.5"/><polygon points="276,62 304,62 290,88" fill="#fef3c7" stroke="#b45309" stroke-width="2.2"/><line x1="276" y1="88" x2="304" y2="88" stroke="#b45309" stroke-width="2.5"/><line x1="290" y1="88" x2="290" y2="122" stroke="#1e293b" stroke-width="2.5"/><line x1="60" y1="122" x2="290" y2="122" stroke="#1e293b" stroke-width="2.5"/><line x1="60" y1="35" x2="60" y2="60" stroke="#1e293b" stroke-width="2.5"/><line x1="60" y1="96" x2="60" y2="122" stroke="#1e293b" stroke-width="2.5"/><circle cx="60" cy="78" r="18" fill="#eff6ff" stroke="#1e3a8a" stroke-width="2.5"/><text x="6" y="82" font-size="12" font-weight="bold" fill="#1e3a8a">'+esc(vcc)+'</text><text x="310" y="102" font-size="11" font-weight="bold" fill="#92400e">Vf='+esc(vf)+'</text><text x="310" y="116" font-size="11" font-weight="bold">If='+esc(ifm)+'</text></svg>'];
+    } else if(type==="diode_circuit"){
+      var el=p.E!=null?p.E+" V":"E", rl=p.R!=null?p.R+" Ω":"R";
+      s=['<svg viewBox="0 0 380 150" width="380" height="150" xmlns="http://www.w3.org/2000/svg"><rect width="380" height="150" fill="#fff"/><line x1="60" y1="38" x2="145" y2="38" stroke="#1e293b" stroke-width="2.5"/><polygon points="145,25 145,51 173,38" fill="#eff6ff" stroke="#1e3a8a" stroke-width="2.2"/><line x1="173" y1="25" x2="173" y2="51" stroke="#1e3a8a" stroke-width="2.8"/><text x="159" y="18" text-anchor="middle" font-size="11" font-weight="bold" fill="#1e3a8a">Si (0,7 V)</text><line x1="173" y1="38" x2="290" y2="38" stroke="#1e293b" stroke-width="2.5"/><line x1="290" y1="38" x2="290" y2="54" stroke="#1e293b" stroke-width="2.5"/><rect x="278" y="54" width="24" height="48" fill="#f8fafc" stroke="#1e293b" stroke-width="2.5"/><line x1="290" y1="102" x2="290" y2="120" stroke="#1e293b" stroke-width="2.5"/><line x1="60" y1="120" x2="290" y2="120" stroke="#1e293b" stroke-width="2.5"/><line x1="60" y1="38" x2="60" y2="60" stroke="#1e293b" stroke-width="2.5"/><line x1="60" y1="96" x2="60" y2="120" stroke="#1e293b" stroke-width="2.5"/><circle cx="60" cy="78" r="18" fill="#eff6ff" stroke="#1e3a8a" stroke-width="2.5"/><text x="6" y="82" font-size="12" font-weight="bold" fill="#1e3a8a">'+esc(el)+'</text><text x="308" y="82" font-size="12" font-weight="bold">'+esc(rl)+'</text></svg>'];
+    }
+    return s.join("");
+  }
+function cleanSvg(markup) {
+    var t = String(markup == null ? '' : markup).trim();
+    if (!/^<svg[\s>]/i.test(t)) return '';
+    t = t.replace(/<script[\s\S]*?<\/script>/gi, '');
+    t = t.replace(/<foreignObject[\s\S]*?<\/foreignObject>/gi, '');
+    t = t.replace(/\son[a-z]+\s*=\s*("[^"]*"|'[^']*'|[^\s>]+)/gi, '');
+    t = t.replace(/javascript:/gi, '');
+    return t;
+  }
+function evalExpr(src, scope) {
+    var s = String(src), pos = 0;
+    var FN = { sqrt: Math.sqrt, abs: Math.abs, round: Math.round, floor: Math.floor, ceil: Math.ceil, sin: Math.sin, cos: Math.cos, tan: Math.tan, atan: Math.atan, log: Math.log10, ln: Math.log, exp: Math.exp, min: Math.min, max: Math.max, pow: Math.pow };
+    function fail(m) { throw new Error(m + ' (espressione: ' + s + ')'); }
+    function skip() { while (pos < s.length && /\s/.test(s.charAt(pos))) pos++; }
+    function eat(t) { skip(); if (s.substr(pos, t.length) === t) { pos += t.length; return true; } return false; }
+    function orE() { var v = andE(); while (eat('||')) { var r = andE(); v = (v !== 0 || r !== 0) ? 1 : 0; } return v; }
+    function andE() { var v = cmpE(); while (eat('&&')) { var r = cmpE(); v = (v !== 0 && r !== 0) ? 1 : 0; } return v; }
+    function cmpE() {
+      var v = addE();
+      for (;;) {
+        if (eat('<=')) v = v <= addE() + 1e-12 ? 1 : 0;
+        else if (eat('>=')) v = v >= addE() - 1e-12 ? 1 : 0;
+        else if (eat('==')) v = Math.abs(v - addE()) < 1e-9 ? 1 : 0;
+        else if (eat('!=')) v = Math.abs(v - addE()) < 1e-9 ? 0 : 1;
+        else if (eat('<')) v = v < addE() ? 1 : 0;
+        else if (eat('>')) v = v > addE() ? 1 : 0;
+        else return v;
+      }
+    }
+    function addE() {
+      var v = mulE();
+      for (;;) {
+        if (eat('+')) v += mulE();
+        else if (eat('-')) v -= mulE();
+        else return v;
+      }
+    }
+    function mulE() {
+      var v = unE();
+      for (;;) {
+        if (eat('*')) v *= unE();
+        else if (eat('/')) v /= unE();
+        else if (eat('%')) v %= unE();
+        else return v;
+      }
+    }
+    function unE() {
+      if (eat('-')) return -unE();
+      if (eat('+')) return unE();
+      return powE();
+    }
+    function powE() {
+      var b = atom();
+      if (eat('^')) return Math.pow(b, unE());
+      return b;
+    }
+    function atom() {
+      skip();
+      var rest = s.slice(pos), m, v;
+      if (eat('(')) {
+        v = orE();
+        if (!eat(')')) fail('manca )');
+        return v;
+      }
+      m = /^(\d+(\.\d+)?([eE][+-]?\d+)?|\.\d+)/.exec(rest);
+      if (m) { pos += m[0].length; return parseFloat(m[0]); }
+      m = /^[A-Za-z_][A-Za-z0-9_]*/.exec(rest);
+      if (m) {
+        pos += m[0].length;
+        var name = m[0];
+        if (eat('(')) {
+          var args = [];
+          if (!eat(')')) {
+            do { args.push(orE()); } while (eat(','));
+            if (!eat(')')) fail('manca )');
+          }
+          if (!Object.prototype.hasOwnProperty.call(FN, name)) fail('funzione sconosciuta ' + name);
+          return FN[name].apply(null, args);
+        }
+        if (Object.prototype.hasOwnProperty.call(scope, name)) return scope[name];
+        if (name === 'pi') return Math.PI;
+        fail('variabile non definita ' + name);
+      }
+      fail('simbolo inatteso');
+    }
+    var res = orE();
+    skip();
+    if (pos < s.length) fail('simbolo inatteso "' + s.charAt(pos) + '"');
+    return res;
+  }
+function instantiateTemplate(q) {
+    var c = JSON.parse(JSON.stringify(q));
+    var dec = (typeof c.decimali === 'number' && c.decimali >= 0) ? c.decimali : 2;
+    function rnd(n) { return Math.floor(Math.random() * n); }
+    function rd(v, d) { var f = Math.pow(10, d); return Math.round(v * f) / f; }
+    function fmt(v, d) { return String(rd(v, d === undefined ? 6 : d)).replace('.', ','); }
+    var vars = Array.isArray(c.variabili) ? c.variabili : [], i, v;
+    if (vars.length === 0 && typeof c.svgTemplate !== 'string') throw new Error('nessuna variabile definita');
+    for (i = 0; i < vars.length; i++) {
+      v = vars[i];
+      if (!v || typeof v.nome !== 'string' || !/^[A-Za-z_][A-Za-z0-9_]*$/.test(v.nome)) throw new Error('nome variabile non valido');
+      if (typeof v.formula !== 'string' && !(Array.isArray(v.valori) && v.valori.length) && !(typeof v.min === 'number' && typeof v.max === 'number')) throw new Error('la variabile ' + v.nome + ' non ha valori');
+    }
+    var scope = {}, ok = false, tries = 0, lastErr = null;
+    while (!ok && tries < 80) {
+      tries++;
+      scope = {};
+      lastErr = null;
+      try {
+        for (i = 0; i < vars.length; i++) {
+          v = vars[i];
+          if (typeof v.formula === 'string') {
+            scope[v.nome] = evalExpr(v.formula, scope);
+          } else if (Array.isArray(v.valori) && v.valori.length) {
+            scope[v.nome] = v.valori[rnd(v.valori.length)];
+          } else {
+            var st = (typeof v.passo === 'number' && v.passo > 0) ? v.passo : 1;
+            var n = Math.floor((v.max - v.min) / st + 1e-9);
+            scope[v.nome] = rd(v.min + rnd(n + 1) * st, 9);
+          }
+          if (typeof scope[v.nome] !== 'number' || !isFinite(scope[v.nome])) throw new Error('valore non valido per ' + v.nome);
+        }
+        ok = !c.vincolo || evalExpr(c.vincolo, scope) !== 0;
+      } catch (e) {
+        lastErr = e;
+        ok = false;
+      }
+    }
+    if (!ok) throw (lastErr || new Error('il vincolo non e mai soddisfatto'));
+
+    var res = null;
+    if (typeof c.formula === 'string' && c.formula.trim()) {
+      res = evalExpr(c.formula, scope);
+      if (typeof res !== 'number' || !isFinite(res)) throw new Error('risultato non valido');
+      res = rd(res, dec);
+      scope.risultato = res;
+    }
+    function sub(t, dot) {
+      return String(t).replace(/\{([^{}]+)\}/g, function (m, inner) {
+        var em = /^=([\s\S]*?)(?:;(\d+))?$/.exec(inner), out;
+        if (em) {
+          out = fmt(evalExpr(em[1], scope), em[2] !== undefined ? parseInt(em[2], 10) : dec);
+        } else {
+          var nm = inner.trim();
+          if (!Object.prototype.hasOwnProperty.call(scope, nm)) return m;
+          out = fmt(scope[nm], nm === 'risultato' ? dec : undefined);
+        }
+        return dot ? out.replace(',', '.') : out;
+      });
+    }
+    c.testo = sub(c.testo);
+    if (c.spiegazione) c.spiegazione = sub(c.spiegazione);
+    if (Array.isArray(c.opzioni)) { for (i = 0; i < c.opzioni.length; i++) c.opzioni[i] = sub(c.opzioni[i]); }
+    if (Array.isArray(c.risposteAccettate)) { for (i = 0; i < c.risposteAccettate.length; i++) c.risposteAccettate[i] = sub(c.risposteAccettate[i]); }
+    if (c.tipo === 'esercizio' && res !== null) c.valoreCorretto = res;
+    if (c.tipo === 'vero_falso' && typeof c.condizione === 'string' && c.condizione.trim()) c.corretta = evalExpr(c.condizione, scope) !== 0;
+    if (typeof c.svgTemplate === 'string') {
+      c.svg = '__custom';
+      c.svgParams = { markup: cleanSvg(sub(c.svgTemplate, true)) };
+      delete c.svgTemplate;
+    }
+    delete c.variabili;
+    return c;
+  }
+  function instantiate(q){
+    var c=JSON.parse(JSON.stringify(q)); if(c.variabili||c.svgTemplate) return instantiateTemplate(c); if(!c.parametrico) return c; var k=c.parametrico;
+    if(k==="ohm_i"){ var V=pick([12,24,36,48]), R=pick([10,20,40,50,100]), I=Math.round((V/R)*1000)/1000; c.svgParams={V:V,R:R}; c.testo="Nel circuito in figura la tensione è V = "+V+" V e la resistenza è R = "+R+" Ω. Calcola la corrente I in Ampere (A)."; c.valoreCorretto=I; c.unita="A"; c.spiegazione="I = V / R = "+V+" / "+R+" = "+I+" A."; }
+    else if(k==="serie_req"){ var r1=pick([15,22,33,47,100,150]), r2=pick([10,25,33,68,120,220]), vS=pick([12,24]), req=r1+r2; c.svgParams={R1:r1,R2:r2,V:vS}; c.testo="Due resistori R1 = "+r1+" Ω e R2 = "+r2+" Ω sono collegati in serie. Calcola Req in Ohm (Ω)."; c.valoreCorretto=req; c.unita="Ω"; c.spiegazione="Req = R1 + R2 = "+r1+" + "+r2+" = "+req+" Ω."; }
+    else if(k==="parallelo_req"){ var pr=pick([[60,30],[100,100],[120,40],[90,45],[200,50],[60,60]]), p1=pr[0], p2=pr[1], preq=Math.round(((p1*p2)/(p1+p2))*100)/100; c.svgParams={R1:p1,R2:p2}; c.testo="Due resistori R1 = "+p1+" Ω e R2 = "+p2+" Ω sono in parallelo. Calcola Req in Ohm (Ω)."; c.valoreCorretto=preq; c.unita="Ω"; c.spiegazione="Req = ("+p1+" × "+p2+") / ("+p1+" + "+p2+") = "+preq+" Ω."; }
+    else if(k==="gate_combo_eval"){ var A=pick([0,1]), B=pick([0,1]), C=pick([0,1]), out=((A&&B)||C)?1:0; c.svgParams={A:A,B:B,C:C}; c.testo="Rete logica Y = (A AND B) OR C con A="+A+", B="+B+", C="+C+". Calcola l'uscita Y (0 oppure 1)."; c.valoreCorretto=out; c.unita="(0 o 1)"; c.spiegazione="(A AND B) OR C = "+out+"."; }
+    else if(k==="led_res"){ var vcc=pick([5,9,12]), vf=2, ifm=pick([10,20]), rL=Math.round(((vcc-vf)/(ifm/1000))*10)/10; c.svgParams={Vcc:vcc,Vf:vf,If_mA:ifm}; c.testo="Un LED con Vf="+vf+" V e If="+ifm+" mA è alimentato da Vcc="+vcc+" V. Calcola R in Ohm (Ω)."; c.valoreCorretto=rL; c.unita="Ω"; c.spiegazione="R = ("+vcc+" - "+vf+") / "+(ifm/1000)+" = "+rL+" Ω."; }
+    else if(k==="diode_curr"){ var E=pick([5.7,10.7,12.7]), Rv=pick([100,200,500,1000]), ima=Math.round((((E-0.7)/Rv)*1000)*100)/100; c.svgParams={E:E,R:Rv}; c.testo="Circuito con diodo al silicio (0,7 V), E="+E+" V e R="+Rv+" Ω. Calcola I in milliampere (mA)."; c.valoreCorretto=ima; c.unita="mA"; c.spiegazione="I = ("+E+" - 0,7) / "+Rv+" = "+ima+" mA."; }
+    else if(k==="cpp_loop"){ var n=pick([4,5,6,7]), sm=(n*(n+1))/2; c.testo="Quale valore stampa: int s=0; for(int i=1;i<="+n+";i++){ s+=i; } cout<<s;"; c.valoreCorretto=sm; c.unita=""; c.spiegazione="Somma da 1 a "+n+" = "+sm+"."; }
+    return c;
+  }
+  function init(){
+    var app=document.getElementById("app"), cfg=DATA.config, pool=DATA.pool;
+    var st={ nome:"", cognome:"", classe:"", codice:"", questions:[], answers:{}, rem:cfg.timerMinuti*60, done:false, tid:null };
+    function fmt(s){ var m=Math.floor(s/60), r=s%60; return (m<10?"0":"")+m+":"+(r<10?"0":"")+r; }
+    function showStart(){
+      var cnt=Math.min(cfg.numDomande, pool.length);
+      app.innerHTML=['<div class="header"><div><h1 style="margin:0;font-size:1.35rem;">'+esc(cfg.titolo)+'</h1><div style="font-size:0.9rem;color:#bfdbfe;margin-top:4px;">'+esc(cfg.materia)+'</div></div></div>',
+        '<div class="card"><h2>Riepilogo Verifica</h2><div class="grid-3"><div class="stat-card"><div class="stat-label">Domande</div><div class="stat-val">'+cnt+'</div></div><div class="stat-card"><div class="stat-label">Tempo</div><div class="stat-val">'+(cfg.timerMinuti>0?cfg.timerMinuti+" min":"Illimitato")+'</div></div><div class="stat-card"><div class="stat-label">Tolleranza</div><div class="stat-val">±'+cfg.tolleranzaPct+'%</div></div></div><div style="font-size:0.88rem;color:#475569;"><strong>Moduli:</strong> '+esc(DATA.moduliNomi.join(", "))+'</div></div>',
+        '<div class="card"><h2>Dati Studente</h2><div id="err-start" class="alert-box err hidden">Inserisci Nome, Cognome e Classe per avviare la verifica.</div><div class="grid-3"><div class="field"><label for="s-nome">Nome *</label><input type="text" id="s-nome"></div><div class="field"><label for="s-cog">Cognome *</label><input type="text" id="s-cog"></div><div class="field"><label for="s-cls">Classe *</label><input type="text" id="s-cls"></div></div><button type="button" id="btn-go" class="btn btn-primary">Inizia la Verifica</button></div>'].join("\n");
+      document.getElementById("btn-go").addEventListener("click", function(){
+        var n=document.getElementById("s-nome").value.trim(), c=document.getElementById("s-cog").value.trim(), cl=document.getElementById("s-cls").value.trim();
+        if(!n||!c||!cl){ document.getElementById("err-start").classList.remove("hidden"); return; }
+        st.nome=n; st.cognome=c; st.classe=cl; st.codice=genCode();
+        var sel=shuf(pool).slice(0, Math.min(cfg.numDomande, pool.length));
+        st.questions=[];
+        for(var i=0;i<sel.length;i++){
+          var q=instantiate(sel[i]);
+          if(q.tipo==="multipla"||q.tipo==="piu_multiple"){
+            var w=[]; for(var o=0;o<q.opzioni.length;o++){ w.push({text:q.opzioni[o], ok:q.tipo==="multipla"?(o===q.corretta):(q.corrette.indexOf(o)!==-1)}); }
+            q._opts=shuf(w);
+          }
+          st.questions.push(q);
+        }
+        showExam();
+      });
+    }
+    function showExam(){
+      app.innerHTML=['<div class="header"><div><div style="font-weight:700;font-size:1.1rem;">'+esc(cfg.titolo)+'</div><div style="font-size:0.86rem;color:#bfdbfe;">'+esc(st.nome+" "+st.cognome+" · Classe "+st.classe+" · "+st.codice)+'</div></div>'+(cfg.timerMinuti>0?'<div class="timer" id="tbox">'+fmt(st.rem)+'</div>':"")+'</div>',
+        '<div id="qroot"></div>',
+        '<div class="card" style="text-align:right;"><button type="button" id="btn-ask" class="btn btn-primary">Consegna Verifica</button></div>',
+        '<div id="mwrap" class="modal-wrap hidden"><div class="modal-box"><h2 style="margin-top:0;color:#1e3a8a;">Conferma Consegna</h2><p id="mmsg"></p><div class="btn-row" style="justify-content:flex-end;"><button type="button" id="mcancel" class="btn btn-secondary">Torna alla Verifica</button><button type="button" id="mok" class="btn btn-success">Conferma e Consegna</button></div></div></div>'].join("\n");
+      var qr=document.getElementById("qroot");
+      for(var i=0;i<st.questions.length;i++){
+        (function(idx, q){
+          var card=document.createElement("div"); card.className="card";
+          var m=document.createElement("div"); m.className="q-meta"; m.innerHTML="<span>Domanda "+(idx+1)+" di "+st.questions.length+" · "+esc(q.argomento||"")+"</span><span>"+esc(TYPE_LABELS[q.tipo]||q.tipo)+"</span>"; card.appendChild(m);
+          var p=document.createElement("p"); p.className="q-text"; p.textContent=q.testo; card.appendChild(p);
+          if(q.svg){ var sb=document.createElement("div"); sb.className="svg-box"; sb.innerHTML=renderSvg(q.svg, q.svgParams); card.appendChild(sb); }
+          var area=document.createElement("div");
+          if(q.tipo==="multipla"){ area.className="opt-list"; for(var o=0;o<q._opts.length;o++){ (function(oi,op){ var l=document.createElement("label"); l.className="opt-item"; var r=document.createElement("input"); r.type="radio"; r.name="q_"+idx; r.addEventListener("change",function(){ st.answers[idx]=oi; }); var sp=document.createElement("span"); sp.textContent=op.text; l.appendChild(r); l.appendChild(sp); area.appendChild(l); })(o,q._opts[o]); } }
+          else if(q.tipo==="piu_multiple"){ area.className="opt-list"; for(var k=0;k<q._opts.length;k++){ (function(ki,op){ var l=document.createElement("label"); l.className="opt-item"; var c=document.createElement("input"); c.type="checkbox"; c.addEventListener("change",function(){ var cur=Array.isArray(st.answers[idx])?st.answers[idx].slice():[]; if(c.checked){ if(cur.indexOf(ki)===-1) cur.push(ki); } else { cur=cur.filter(function(x){ return x!==ki; }); } st.answers[idx]=cur; }); var sp=document.createElement("span"); sp.textContent=op.text; l.appendChild(c); l.appendChild(sp); area.appendChild(l); })(k,q._opts[k]); } }
+          else if(q.tipo==="vero_falso"){ area.className="opt-list"; [{t:"Vero",v:true},{t:"Falso",v:false}].forEach(function(vo){ var l=document.createElement("label"); l.className="opt-item"; var r=document.createElement("input"); r.type="radio"; r.name="q_"+idx; r.addEventListener("change",function(){ st.answers[idx]=vo.v; }); var sp=document.createElement("span"); sp.textContent=vo.t; l.appendChild(r); l.appendChild(sp); area.appendChild(l); }); }
+          else if(q.tipo==="completamento"){ var inp=document.createElement("input"); inp.type="text"; inp.placeholder="Scrivi la risposta..."; inp.addEventListener("input",function(){ st.answers[idx]=inp.value; }); area.appendChild(inp); }
+          else if(q.tipo==="esercizio"){ var row=document.createElement("div"); row.style.display="flex"; row.style.gap="10px"; row.style.alignItems="center"; var ni=document.createElement("input"); ni.type="text"; ni.inputMode="decimal"; ni.style.maxWidth="240px"; ni.placeholder="Valore numerico..."; ni.addEventListener("input",function(){ st.answers[idx]=ni.value; }); row.appendChild(ni); if(q.unita){ var u=document.createElement("strong"); u.textContent=q.unita; row.appendChild(u); } area.appendChild(row); }
+          card.appendChild(area); qr.appendChild(card);
+        })(i, st.questions[i]);
+      }
+      var mw=document.getElementById("mwrap");
+      document.getElementById("btn-ask").addEventListener("click", function(){
+        var ans=0; for(var j=0;j<st.questions.length;j++){ var a=st.answers[j]; if(a!==undefined&&a!==""&&(!Array.isArray(a)||a.length>0)) ans++; }
+        document.getElementById("mmsg").textContent="Hai risposto a "+ans+" domande su "+st.questions.length+". Dopo la consegna non potrai più modificare la prova.";
+        mw.classList.remove("hidden");
+      });
+      document.getElementById("mcancel").addEventListener("click", function(){ mw.classList.add("hidden"); });
+      document.getElementById("mok").addEventListener("click", function(){ mw.classList.add("hidden"); finish(false); });
+      if(cfg.timerMinuti>0){ st.tid=setInterval(function(){ st.rem--; var tb=document.getElementById("tbox"); if(tb){ tb.textContent=fmt(Math.max(0,st.rem)); if(st.rem<=60) tb.classList.add("low"); } if(st.rem<=0){ clearInterval(st.tid); finish(true); } },1000); }
+    }
+    function evalQ(q, a){
+      var ok=false, us="Nessuna risposta", cs="";
+      if(q.tipo==="multipla"){ for(var i=0;i<q._opts.length;i++){ if(q._opts[i].ok) cs=q._opts[i].text; } if(typeof a==="number"&&q._opts[a]){ us=q._opts[a].text; ok=!!q._opts[a].ok; } }
+      else if(q.tipo==="piu_multiple"){ var ct=[], ci=[]; for(var j=0;j<q._opts.length;j++){ if(q._opts[j].ok){ ct.push(q._opts[j].text); ci.push(j); } } cs=ct.join("; "); if(Array.isArray(a)&&a.length>0){ var ut=[]; for(var u=0;u<a.length;u++){ if(q._opts[a[u]]) ut.push(q._opts[a[u]].text); } us=ut.join("; "); ok=(a.slice().sort().join(",")===ci.slice().sort().join(",")); } }
+      else if(q.tipo==="vero_falso"){ cs=q.corretta?"Vero":"Falso"; if(typeof a==="boolean"){ us=a?"Vero":"Falso"; ok=(a===q.corretta); } }
+      else if(q.tipo==="completamento"){ cs=q.risposteAccettate.join(" / "); if(typeof a==="string"&&a.trim()!==""){ us=a.trim(); var nm=us.toLowerCase().replace(",","."); for(var c=0;c<q.risposteAccettate.length;c++){ if(nm===String(q.risposteAccettate[c]).trim().toLowerCase().replace(",",".")){ ok=true; break; } } } }
+      else if(q.tipo==="esercizio"){ cs=String(q.valoreCorretto)+(q.unita?" "+q.unita:""); if(typeof a==="string"&&a.trim()!==""){ us=a.trim()+(q.unita?" "+q.unita:""); var pv=parseFloat(a.trim().replace(",",".")); if(!isNaN(pv)){ var tol=Math.max(Math.abs(q.valoreCorretto*(cfg.tolleranzaPct/100)),0.001); ok=Math.abs(pv-q.valoreCorretto)<=tol; } } }
+      return {ok:ok, us:us, cs:cs};
+    }
+    function finish(auto){
+      if(st.done) return; st.done=true; if(st.tid) clearInterval(st.tid);
+      var tot=st.questions.length, sc=0, det=[];
+      for(var i=0;i<tot;i++){ var r=evalQ(st.questions[i], st.answers[i]); if(r.ok) sc++; det.push(r); }
+      var v30=tot>0?Math.round((sc/tot)*300)/10:0, v10=tot>0?Math.round((sc/tot)*100)/10:0, dt=new Date().toLocaleString("it-IT");
+      var plain=["VERBALE VERIFICA: "+cfg.titolo,"Materia: "+cfg.materia,"Studente: "+st.nome+" "+st.cognome+" (Classe "+st.classe+")","Codice Prova: "+st.codice,"Data: "+dt,"Punteggio: "+sc+" / "+tot,"Voto in Trentesimi: "+v30+" / 30","Voto in Decimi: "+v10+" / 10"].join("\n");
+      var subj="Esito Verifica ["+st.codice+"] - "+st.cognome+" "+st.nome+" ("+st.classe+")";
+      var mailHref="mailto:"+encodeURIComponent(cfg.emailDocente||"")+"?subject="+encodeURIComponent(subj)+"&body="+encodeURIComponent(plain);
+      var revs=[];
+      for(var j=0;j<tot;j++){ var q=st.questions[j], d=det[j]; revs.push('<div class="card '+(d.ok?"rev-ok":"rev-err")+'"><div class="q-meta"><span>Domanda '+(j+1)+' · '+esc(q.argomento||"")+'</span><span class="badge '+(d.ok?"ok":"err")+'">'+(d.ok?"Corretta":"Errata")+'</span></div><p class="q-text">'+esc(q.testo)+'</p>'+(q.svg?'<div class="svg-box">'+renderSvg(q.svg,q.svgParams)+'</div>':"")+'<div style="font-size:0.9rem;"><strong>Risposta data:</strong> '+esc(d.us)+'</div><div style="font-size:0.9rem;color:#15803d;"><strong>Risposta esatta:</strong> '+esc(d.cs)+'</div><div class="explain"><strong>Spiegazione:</strong> '+esc(q.spiegazione||"")+'</div></div>'); }
+      app.innerHTML=['<div class="card"><h2>Verbale Risultati — '+esc(cfg.titolo)+'</h2>'+(auto?'<div class="alert-box warn">Tempo scaduto: consegna automatica eseguita.</div>':""),
+        '<div style="font-size:0.93rem;margin-bottom:12px;"><strong>Studente:</strong> '+esc(st.nome+" "+st.cognome)+' · <strong>Classe:</strong> '+esc(st.classe)+' · <strong>Codice:</strong> <code>'+esc(st.codice)+'</code> · <strong>Data:</strong> '+esc(dt)+'</div>',
+        '<div class="grid-3"><div class="res-kpi"><div class="k-lbl">Punteggio</div><div class="k-val">'+sc+" / "+tot+'</div></div><div class="res-kpi"><div class="k-lbl">Voto in Trentesimi</div><div class="k-val">'+v30+" / 30"+ '</div></div><div class="res-kpi"><div class="k-lbl">Voto in Decimi</div><div class="k-val">'+v10+" / 10"+ '</div></div></div>',
+        '<div id="mail-st" class="alert-box info hidden no-print"></div>',
+        '<div class="btn-row no-print"><button type="button" id="b-print" class="btn btn-primary">Stampa Verbale / Salva PDF</button><a class="btn btn-outline" href="'+mailHref+'">Invia Esito con Client Email (mailto:)</a><button type="button" id="b-copy" class="btn btn-secondary">Copia Riepilogo Esito</button></div></div>',
+        revs.join("\n")].join("\n");
+      document.getElementById("b-print").addEventListener("click", function(){ window.print(); });
+      var bc=document.getElementById("b-copy");
+      bc.addEventListener("click", function(){ copyTxt(plain, function(ok){ bc.textContent=ok?"Copiato!":"Errore copia"; setTimeout(function(){ bc.textContent="Copia Riepilogo Esito"; },2200); }); });
+      if(cfg.modalitaInvio==="formsubmit" && cfg.emailDocente){
+        var ms=document.getElementById("mail-st"); ms.classList.remove("hidden");
+        if(window.location.protocol==="file:"){
+          ms.className="alert-box warn no-print";
+          ms.textContent="File aperto in locale (file://): l'invio silente FormSubmit richiede hosting https://. Usa i pulsanti mailto: o Copia Riepilogo qui sotto.";
+        } else {
+          ms.textContent="Invio automatico dell'esito al docente in corso...";
+          fetch("https://formsubmit.co/ajax/"+encodeURIComponent(cfg.emailDocente), {
+            method:"POST", headers:{"Content-Type":"application/json","Accept":"application/json"},
+            body:JSON.stringify({ _subject:subj, studente:st.nome+" "+st.cognome, classe:st.classe, codice:st.codice, punteggio:sc+"/"+tot, voto_30:v30+"/30", voto_10:v10+"/10", riepilogo:plain })
+          }).then(function(r){ return r.json(); }).then(function(d){
+            if(d && (d.success==="true"||d.success===true)){ ms.className="alert-box ok no-print"; ms.textContent="Esito inviato automaticamente al docente ("+cfg.emailDocente+")."; }
+            else { ms.className="alert-box warn no-print"; ms.textContent="Invio automatico non confermato (potrebbe essere richiesta l'attivazione iniziale di FormSubmit). Usa mailto: o Copia Riepilogo."; }
+          }).catch(function(){
+            ms.className="alert-box warn no-print"; ms.textContent="Impossibile contattare FormSubmit. Usa il pulsante mailto: o Copia Riepilogo.";
+          });
+        }
+      }
+    }
+    showStart();
+  }
+  if(document.readyState!=="loading"){ init(); } else { document.addEventListener("DOMContentLoaded", init); }
+})();
+</script>
+</body>
+</html>
